@@ -7,6 +7,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.UUID;
 import re.edu.ai_elearning.dto.request.CourseRequest;
 import re.edu.ai_elearning.dto.response.ChapterResponse;
 import re.edu.ai_elearning.dto.response.CourseResponse;
@@ -198,6 +205,7 @@ public class CourseServiceImpl implements CourseService {
                 .description(request.getDescription())
                 .level(request.getLevel())
                 .thumbnailUrl(request.getThumbnailUrl())
+                .lecturePdf(request.getLecturePdf())
                 .isVisible(request.getIsVisible() != null ? request.getIsVisible() : true)
                 .createdBy(user)
                 .build();
@@ -216,6 +224,7 @@ public class CourseServiceImpl implements CourseService {
         course.setDescription(request.getDescription());
         course.setLevel(request.getLevel());
         course.setThumbnailUrl(request.getThumbnailUrl());
+        course.setLecturePdf(request.getLecturePdf());
         if (request.getIsVisible() != null) {
             course.setIsVisible(request.getIsVisible());
         }
@@ -239,5 +248,39 @@ public class CourseServiceImpl implements CourseService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khóa học"));
         course.setIsVisible(isVisible);
         courseRepository.save(course);
+    }
+
+    @Override
+    @Transactional
+    public CourseResponse uploadLecturePdf(Long id, MultipartFile file) {
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khóa học"));
+
+        if (file.isEmpty()) {
+            throw new BadRequestException("Tập tin tải lên trống");
+        }
+
+        try {
+            String uploadDirStr = "src/main/resources/static/uploads/";
+            File uploadDir = new File(uploadDirStr);
+            if (!uploadDir.exists()) {
+                uploadDir.mkdirs();
+            }
+
+            String originalFileName = file.getOriginalFilename();
+            String newFileName = UUID.randomUUID().toString() + "_" + (originalFileName != null ? originalFileName : "document");
+
+            Path targetPath = Paths.get(uploadDirStr + newFileName);
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+            String fileUrl = "/uploads/" + newFileName;
+            course.setLecturePdf(fileUrl);
+            course = courseRepository.save(course);
+
+            return buildCourseResponse(course);
+        } catch (Exception e) {
+            log.error("Lỗi khi tải lên file PDF: ", e);
+            throw new BadRequestException("Không thể lưu tập tin tải lên: " + e.getMessage());
+        }
     }
 }

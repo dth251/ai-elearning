@@ -26,5 +26,7 @@ public class CourseRequest {
 
     private String thumbnailUrl;
 
+    private String lecturePdf;
+
     private Boolean isVisible;
 }

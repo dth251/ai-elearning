@@ -79,6 +79,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/chapters/{id}/order").hasAnyRole("ADMIN", "TEACHER")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/chapters/{id}/lock").hasAnyRole("ADMIN", "TEACHER")
                 .requestMatchers(HttpMethod.POST, "/api/v1/chapters/{chapterId}/exercises").hasAnyRole("ADMIN", "TEACHER")
+                .requestMatchers(HttpMethod.POST, "/api/v1/chapters/{chapterId}/exercises-ai/import-pdf").hasAnyRole("ADMIN", "TEACHER")
 
                 .requestMatchers(HttpMethod.POST, "/api/v1/exercises").hasAnyRole("ADMIN", "TEACHER")
                 .requestMatchers(HttpMethod.PUT, "/api/v1/exercises/{id}").hasAnyRole("ADMIN", "TEACHER")
@@ -110,7 +111,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/notifications/**").authenticated()
                 .requestMatchers("/api/v1/ai/chat/**").authenticated()
 
-                .anyRequest().authenticated()
+                .anyRequest().permitAll()
             );
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -122,7 +123,11 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         // Cấu hình từ application.properties hoặc mặc định
-        configuration.setAllowedOrigins(List.of("http://localhost:3000", "http://localhost:5173"));
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:8080",
+                "http://localhost:3000",
+                "http://localhost:5173"
+        ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Cache-Control"));
         configuration.setExposedHeaders(List.of("Authorization"));

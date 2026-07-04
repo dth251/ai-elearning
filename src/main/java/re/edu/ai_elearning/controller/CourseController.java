@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import re.edu.ai_elearning.dto.request.*;
 import re.edu.ai_elearning.dto.response.*;
 import re.edu.ai_elearning.security.UserPrincipal;
@@ -130,5 +131,14 @@ public class CourseController {
             @Valid @RequestBody ChapterRequest request) {
         ChapterResponse response = chapterService.createChapter(courseId, request);
         return ResponseEntity.ok(ApiResponse.success("Tạo chương học thành công", response));
+    }
+
+    @PostMapping("/{id}/upload-pdf")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    public ResponseEntity<ApiResponse<CourseResponse>> uploadLecturePdf(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
+        CourseResponse response = courseService.uploadLecturePdf(id, file);
+        return ResponseEntity.ok(ApiResponse.success("Tải lên bài giảng PDF thành công", response));
     }
 }

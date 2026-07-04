@@ -34,6 +34,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     private final LearningProfileRepository learningProfileRepository;
     private final NotificationRepository notificationRepository;
     private final ExerciseMapper exerciseMapper;
+    private final re.edu.ai_elearning.service.NotificationService notificationService;
 
     @Override
     @Transactional(readOnly = true)
@@ -114,16 +115,11 @@ public class ExerciseServiceImpl implements ExerciseService {
                         nextChapterName = nextChapter.getChapterName();
 
                         // Tạo thông báo cho học viên
-                        Notification notification = Notification.builder()
-                                .user(user)
-                                .message("Chúc mừng! Bạn đã hoàn thành tất cả bài tập chương '" + 
+                        notificationService.createAndSendNotification(user,
+                                "Chúc mừng! Bạn đã hoàn thành tất cả bài tập chương '" + 
                                         chapter.getChapterName() + "' và mở khóa chương mới '" + 
-                                        nextChapterName + "'!")
-                                .type(NotificationType.CHAPTER_UNLOCKED)
-                                .isRead(false)
-                                .createdAt(LocalDateTime.now())
-                                .build();
-                        notificationRepository.save(notification);
+                                        nextChapterName + "'!",
+                                NotificationType.CHAPTER_UNLOCKED);
                     }
                 }
 

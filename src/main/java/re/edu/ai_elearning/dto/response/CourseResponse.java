@@ -15,6 +15,7 @@ public class CourseResponse {
     private CourseLevel level;
     private Boolean isVisible;
     private String thumbnailUrl;
+    private String lecturePdf;
     private String createdByName;
     private Long createdById;
     private LocalDateTime createdAt;

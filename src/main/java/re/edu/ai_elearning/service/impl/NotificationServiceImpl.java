@@ -21,6 +21,7 @@ import re.edu.ai_elearning.repository.LearningProfileRepository;
 import re.edu.ai_elearning.repository.NotificationRepository;
 import re.edu.ai_elearning.repository.UserRepository;
 import re.edu.ai_elearning.service.NotificationService;
+import re.edu.ai_elearning.service.SseService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +34,7 @@ public class NotificationServiceImpl implements NotificationService {
     private final UserRepository userRepository;
     private final LearningProfileRepository learningProfileRepository;
     private final NotificationMapper notificationMapper;
+    private final SseService sseService;
 
     @Override
     @Transactional(readOnly = true)
@@ -89,7 +91,8 @@ public class NotificationServiceImpl implements NotificationService {
                     .isRead(false)
                     .createdAt(LocalDateTime.now())
                     .build();
-            notificationRepository.save(notification);
+            notification = notificationRepository.save(notification);
+            sseService.sendNotification(targetUserId, notificationMapper.toResponse(notification));
         }
     }
 
@@ -107,7 +110,8 @@ public class NotificationServiceImpl implements NotificationService {
                         .isRead(false)
                         .createdAt(LocalDateTime.now())
                         .build();
-                notificationRepository.save(notification);
+                notification = notificationRepository.save(notification);
+                sseService.sendNotification(user.getId(), notificationMapper.toResponse(notification));
             }
         } else {
             // Broadcast cho học viên đăng ký khóa học
@@ -121,8 +125,23 @@ public class NotificationServiceImpl implements NotificationService {
                         .isRead(false)
                         .createdAt(LocalDateTime.now())
                         .build();
-                notificationRepository.save(notification);
+                notification = notificationRepository.save(notification);
+                sseService.sendNotification(profile.getUser().getId(), notificationMapper.toResponse(notification));
             }
         }
+    }
+
+    @Override
+    @Transactional
+    public void createAndSendNotification(User user, String message, NotificationType type) {
+        Notification notification = Notification.builder()
+                .user(user)
+                .message(message)
+                .type(type)
+                .isRead(false)
+                .createdAt(LocalDateTime.now())
+                .build();
+        notification = notificationRepository.save(notification);
+        sseService.sendNotification(user.getId(), notificationMapper.toResponse(notification));
     }
 }

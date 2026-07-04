@@ -14,12 +14,25 @@ import re.edu.ai_elearning.dto.response.PagedResponse;
 import re.edu.ai_elearning.security.UserPrincipal;
 import re.edu.ai_elearning.service.NotificationService;
 
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import re.edu.ai_elearning.service.SseService;
+import re.edu.ai_elearning.exception.UnauthorizedException;
+
 @RestController
 @RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
 public class NotificationController {
 
     private final NotificationService notificationService;
+    private final SseService sseService;
+
+    @GetMapping("/subscribe")
+    public SseEmitter subscribe(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            throw new UnauthorizedException("Chưa xác thực");
+        }
+        return sseService.subscribe(principal.getId());
+    }
 
     @GetMapping
     public ResponseEntity<ApiResponse<PagedResponse<NotificationResponse>>> getUserNotifications(

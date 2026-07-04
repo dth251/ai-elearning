@@ -40,6 +40,9 @@ public class Course {
     @Column(name = "thumbnail_url", length = 500)
     private String thumbnailUrl;
 
+    @Column(name = "lecture_pdf", length = 500)
+    private String lecturePdf;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")
     private User createdBy;

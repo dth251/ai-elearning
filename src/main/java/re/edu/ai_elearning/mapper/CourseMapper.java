@@ -19,6 +19,7 @@ public class CourseMapper {
                 .level(course.getLevel())
                 .isVisible(course.getIsVisible())
                 .thumbnailUrl(course.getThumbnailUrl())
+                .lecturePdf(course.getLecturePdf())
                 .createdById(course.getCreatedBy() != null ? course.getCreatedBy().getId() : null)
                 .createdByName(course.getCreatedBy() != null ? course.getCreatedBy().getFullName() : null)
                 .createdAt(course.getCreatedAt())

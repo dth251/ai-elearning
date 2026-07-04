@@ -21,4 +21,5 @@ public interface CourseService {
     CourseResponse updateCourse(Long id, CourseRequest request);
     void deleteCourse(Long id);
     void toggleCourseVisibility(Long id, Boolean isVisible);
+    CourseResponse uploadLecturePdf(Long id, org.springframework.web.multipart.MultipartFile file);
 }
